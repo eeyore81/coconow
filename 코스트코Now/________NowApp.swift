@@ -9,9 +9,25 @@ import SwiftUI
 
 @main
 struct ________NowApp: App {
+    @StateObject private var estimator = CrowdEstimator()
+    @State private var showOnboarding = false
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(estimator)
+                .onAppear {
+                    showOnboarding = estimator.needsOnboarding
+                }
+                .fullScreenCover(isPresented: $showOnboarding) {
+                    OnboardingView(estimator: estimator)
+                }
+                .onChange(of: estimator.selectedStore?.id) { _, id in
+                    showOnboarding = id == nil
+                    if id != nil {
+                        estimator.refresh()
+                    }
+                }
         }
     }
 }
